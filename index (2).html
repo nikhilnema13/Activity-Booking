@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Karo — Book Your Next Experience</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black:   #0a0a0a;
+      --red:     #C0392B;
+      --gold:    #D4A017;
+      --white:   #F5F0E8;
+      --blue:    #1A3A5C;
+      --red-dim: #8c1f14;
+      --gold-dim: #a07a0d;
+      --card-bg: #111111;
+      --border:  rgba(212,160,23,0.25);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.1rem 2.5rem;
+      background: rgba(10,10,10,0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; font-weight: 900;
+      color: var(--gold);
+      letter-spacing: -0.02em;
+    }
+    .nav-logo span { color: var(--red); }
+    .nav-tagline {
+      font-size: 0.7rem; font-weight: 300;
+      color: rgba(245,240,232,0.45);
+      letter-spacing: 0.18em; text-transform: uppercase;
+    }
+
+    /* ── CITY TICKER ── */
+    .city-ticker-wrap {
+      overflow: hidden;
+      background: var(--blue);
+      border-bottom: 2px solid var(--gold);
+      border-top: 2px solid var(--gold);
+      padding: 0.45rem 0;
+      position: relative;
+      margin-top: 64px; /* nav height */
+    }
+    .city-ticker {
+      display: flex; gap: 0;
+      animation: ticker-scroll 22s linear infinite;
+      width: max-content;
+    }
+    .city-ticker-wrap:hover .city-ticker { animation-play-state: paused; }
+    .ticker-item {
+      padding: 0 2.2rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem; letter-spacing: 0.22em;
+      text-transform: uppercase; color: var(--gold);
+      display: flex; align-items: center; gap: 0.6rem;
+      white-space: nowrap;
+    }
+    .ticker-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--red); display: inline-block; }
+    @keyframes ticker-scroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 88vh;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: flex-start;
+      padding: 6rem 2.5rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 55% at 80% 50%, rgba(26,58,92,0.35) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 45% at 10% 80%, rgba(192,57,43,0.18) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem; letter-spacing: 0.3em;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 1.2rem;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 7vw, 6.5rem);
+      font-weight: 900; line-height: 1.02;
+      max-width: 14ch;
+      margin-bottom: 1.6rem;
+    }
+    .hero-title em {
+      font-style: italic; color: var(--gold);
+      display: block;
+    }
+    .hero-body {
+      font-size: 1rem; font-weight: 300; line-height: 1.7;
+      color: rgba(245,240,232,0.62);
+      max-width: 44ch; margin-bottom: 2.4rem;
+    }
+    .hero-cta {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      background: var(--red); color: var(--white);
+      padding: 0.85rem 2rem; border: none; border-radius: 3px;
+      font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      cursor: pointer; text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .hero-cta:hover { background: var(--red-dim); transform: translateY(-2px); }
+    .hero-cta svg { flex-shrink: 0; }
+
+    /* giant bg city name */
+    .hero-bg-city {
+      position: absolute; right: -0.1em; bottom: -0.08em;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(8rem, 22vw, 20rem);
+      font-weight: 900; line-height: 1;
+      color: rgba(212,160,23,0.055);
+      pointer-events: none; user-select: none;
+      white-space: nowrap;
+    }
+
+    /* ── ACTIVITIES SECTION ── */
+    .activities {
+      padding: 5rem 2.5rem 6rem;
+      position: relative;
+    }
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem; letter-spacing: 0.28em;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight: 700; margin-bottom: 3rem;
+      line-height: 1.15;
+    }
+    .section-title span { color: var(--red); }
+
+    /* Card grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      position: relative;
+      transition: border-color 0.25s, transform 0.2s;
+      cursor: pointer;
+    }
+    .card:hover { border-color: var(--gold); transform: translateY(-5px); }
+
+    .card-icon-wrap {
+      padding: 2.2rem 2rem 1.2rem;
+      position: relative;
+    }
+    .card-icon {
+      font-size: 3rem;
+      display: block; margin-bottom: 1rem;
+      line-height: 1;
+    }
+    .card-city-badge {
+      position: absolute; top: 1.2rem; right: 1.4rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem; letter-spacing: 0.18em;
+      text-transform: uppercase;
+      background: var(--blue);
+      color: var(--gold);
+      padding: 0.25rem 0.6rem;
+      border-radius: 2px;
+    }
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.45rem; font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+    .card-desc {
+      padding: 0 2rem 1.6rem;
+      font-size: 0.88rem; line-height: 1.65;
+      color: rgba(245,240,232,0.52);
+      flex: 1;
+    }
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 2rem;
+      border-top: 1px solid var(--border);
+    }
+    .card-price {
+      font-family: 'DM Mono', monospace;
+      font-size: 1rem; color: var(--gold); font-weight: 500;
+    }
+    .card-price sub { font-size: 0.65rem; color: rgba(212,160,23,0.6); }
+    .book-btn {
+      background: transparent;
+      border: 1px solid var(--red);
+      color: var(--red);
+      padding: 0.45rem 1.1rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.78rem; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      border-radius: 2px; cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .book-btn:hover { background: var(--red); color: var(--white); }
+
+    /* accent strip on the left of each card */
+    .card::after {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: linear-gradient(to bottom, var(--red), var(--gold));
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .card:hover::after { opacity: 1; }
+
+    /* ── DIVIDER ── */
+    .city-divider {
+      display: flex; align-items: center; gap: 1.2rem;
+      padding: 0 2.5rem 1rem;
+      opacity: 0.35;
+    }
+    .city-divider hr { flex: 1; border: none; border-top: 1px solid var(--gold); }
+    .city-divider span {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem; letter-spacing: 0.3em;
+      text-transform: uppercase; color: var(--gold);
+      white-space: nowrap;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #060606;
+      border-top: 1px solid var(--border);
+      padding: 2rem 2.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem; font-weight: 900; color: var(--gold);
+    }
+    .footer-logo span { color: var(--red); }
+    .footer-copy {
+      font-size: 0.72rem; color: rgba(245,240,232,0.3);
+      letter-spacing: 0.05em;
+    }
+    .footer-cities {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem; letter-spacing: 0.18em;
+      text-transform: uppercase; color: rgba(212,160,23,0.4);
+    }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.82);
+      backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1.5rem;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: #141414;
+      border: 1px solid var(--gold);
+      border-radius: 5px;
+      padding: 2.5rem;
+      width: 100%; max-width: 480px;
+      position: relative;
+      transform: translateY(20px);
+      transition: transform 0.3s;
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+    .modal-close {
+      position: absolute; top: 1.2rem; right: 1.4rem;
+      background: none; border: none;
+      color: rgba(245,240,232,0.4);
+      font-size: 1.3rem; cursor: pointer; line-height: 1;
+      transition: color 0.2s;
+    }
+    .modal-close:hover { color: var(--red); }
+    .modal-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.64rem; letter-spacing: 0.25em;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+    .modal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.7rem; font-weight: 700;
+      margin-bottom: 1.8rem;
+    }
+    .form-row { margin-bottom: 1.2rem; }
+    .form-row label {
+      display: block;
+      font-size: 0.72rem; font-weight: 500;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(245,240,232,0.5);
+      margin-bottom: 0.4rem;
+    }
+    .form-row input, .form-row select {
+      width: 100%;
+      background: #1e1e1e;
+      border: 1px solid rgba(212,160,23,0.2);
+      border-radius: 3px;
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.92rem;
+      padding: 0.7rem 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+      appearance: none;
+    }
+    .form-row input:focus, .form-row select:focus {
+      border-color: var(--gold);
+    }
+    .form-row select option { background: #1e1e1e; color: var(--white); }
+    .form-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+    .modal-submit {
+      width: 100%; margin-top: 1.6rem;
+      background: var(--red); color: var(--white);
+      border: none; border-radius: 3px;
+      padding: 0.9rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .modal-submit:hover { background: var(--red-dim); }
+
+    /* ── SUCCESS STATE ── */
+    .success-state {
+      text-align: center; padding: 1rem 0;
+      display: none;
+    }
+    .success-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .success-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem; font-weight: 700;
+      color: var(--gold); margin-bottom: 0.6rem;
+    }
+    .success-sub {
+      font-size: 0.85rem; color: rgba(245,240,232,0.5);
+      line-height: 1.7;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      nav { padding: 1rem 1.2rem; }
+      .hero { padding: 5rem 1.2rem 3rem; }
+      .activities { padding: 3.5rem 1.2rem 4rem; }
+      footer { flex-direction: column; text-align: center; }
+      .form-two-col { grid-template-columns: 1fr; }
+      .cards-grid { grid-template-columns: 1fr; }
+      .modal { padding: 1.8rem 1.4rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .city-ticker { animation: none; }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div>
+      <div class="nav-logo">Karo<span>.</span></div>
+      <div class="nav-tagline">Book · Experience · Live</div>
+    </div>
+    <a href="#activities" class="hero-cta" style="font-size:0.75rem; padding:0.55rem 1.3rem;">
+      Explore Activities
+    </a>
+  </nav>
+
+  <!-- CITY TICKER -->
+  <div class="city-ticker-wrap" aria-hidden="true">
+    <div class="city-ticker" id="ticker">
+      <!-- duplicated for seamless loop -->
+      <div class="ticker-item"><span class="ticker-dot"></span> Mumbai — Gateway of India</div>
+      <div class="ticker-item"><span class="ticker-dot"></span> Delhi — Rajpath to Rajniti</div>
+      <div class="ticker-item"><span class="ticker-dot"></span> Bhilai — Steel City Dreams</div>
+      <div class="ticker-item"><span class="ticker-dot"></span> Jalgaon — The Banana Capital</div>
+      <div class="ticker-item"><span class="ticker-dot"></span> Sambalpur — Hirakud & Beyond</div>
+      <div class="ticker-item"><span class="ticker-dot"></span> Mumbai — Gateway of India</div>
+      <div class="ticker-item"><span class="ticker-dot"></span> Delhi — Rajpath to Rajniti</div>
+      <div class="ticker-item"><span class="ticker-dot"></span> Bhilai — Steel City Dreams</div>
+      <div class="ticker-item"><span class="ticker-dot"></span> Jalgaon — The Banana Capital</div>
+      <div class="ticker-item"><span class="ticker-dot"></span> Sambalpur — Hirakud & Beyond</div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <p class="hero-eyebrow">Five cities · Five experiences · One platform</p>
+    <h1 class="hero-title">
+      Every city<br>has a story.
+      <em>Live yours.</em>
+    </h1>
+    <p class="hero-body">
+      From the sea-salt air of Mumbai to the steel-dust sunsets of Bhilai — 
+      Karo connects you to hand-picked experiences rooted in Indian cities. 
+      Book in seconds. Show up and do.
+    </p>
+    <a href="#activities" class="hero-cta">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 3v10M3 8l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Browse Activities
+    </a>
+    <div class="hero-bg-city" aria-hidden="true">INDIA</div>
+  </section>
+
+  <!-- ACTIVITIES -->
+  <section class="activities" id="activities">
+    <div class="section-label">What would you like to do?</div>
+    <h2 class="section-title">Pick your <span>experience.</span></h2>
+
+    <div class="cards-grid">
+
+      <!-- 1. BIKE RIDING -->
+      <div class="card" onclick="openModal('Bike Riding', 'Mumbai Coastal Ride', '₹1,200')">
+        <div class="card-icon-wrap">
+          <span class="card-icon">🚴</span>
+          <span class="card-city-badge">Mumbai</span>
+          <h3 class="card-title">Bike Riding</h3>
+        </div>
+        <p class="card-desc">
+          Pedal along the Marine Drive promenade at dawn, past the Queen's Necklace as Mumbai wakes up. 
+          Guided group ride with rental bike included. No experience needed.
+        </p>
+        <div class="card-footer">
+          <span class="card-price">₹1,200 <sub>/ person</sub></span>
+          <button class="book-btn" onclick="event.stopPropagation(); openModal('Bike Riding', 'Mumbai Coastal Ride', '₹1,200')">Book Now</button>
+        </div>
+      </div>
+
+      <!-- 2. BAKING -->
+      <div class="card" onclick="openModal('Baking Workshop', 'Jalgaon Mithai Lab', '₹850')">
+        <div class="card-icon-wrap">
+          <span class="card-icon">🧁</span>
+          <span class="card-city-badge">Jalgaon</span>
+          <h3 class="card-title">Baking</h3>
+        </div>
+        <p class="card-desc">
+          Jalgaon's farm-fresh produce meets classic baking. Learn banana-based pastries, 
+          coconut tarts, and traditional meetha in a home kitchen setting. You take home what you bake.
+        </p>
+        <div class="card-footer">
+          <span class="card-price">₹850 <sub>/ person</sub></span>
+          <button class="book-btn" onclick="event.stopPropagation(); openModal('Baking Workshop', 'Jalgaon Mithai Lab', '₹850')">Book Now</button>
+        </div>
+      </div>
+
+      <!-- 3. FOOTBALL -->
+      <div class="card" onclick="openModal('Football Session', 'Delhi 5-a-Side League', '₹600')">
+        <div class="card-icon-wrap">
+          <span class="card-icon">⚽</span>
+          <span class="card-city-badge">Delhi</span>
+          <h3 class="card-title">Football</h3>
+        </div>
+        <p class="card-desc">
+          Join a 5-a-side pickup match in South Delhi with players of your skill level. 
+          Floodlit turf, refereed game, post-match chai and pakoras included. Pure game, no drama.
+        </p>
+        <div class="card-footer">
+          <span class="card-price">₹600 <sub>/ person</sub></span>
+          <button class="book-btn" onclick="event.stopPropagation(); openModal('Football Session', 'Delhi 5-a-Side League', '₹600')">Book Now</button>
+        </div>
+      </div>
+
+      <!-- 4. MOVIE NIGHT -->
+      <div class="card" onclick="openModal('Movie Night', 'Sambalpur Open-Air Cinema', '₹750')">
+        <div class="card-icon-wrap">
+          <span class="card-icon">🎬</span>
+          <span class="card-city-badge">Sambalpur</span>
+          <h3 class="card-title">Movie Night</h3>
+        </div>
+        <p class="card-desc">
+          Under Odisha's open sky beside Hirakud reservoir — a curated open-air screening 
+          of cult Indian classics on a 20-ft screen. Bean bags, local snacks, starlight. 
+          Pure magic.
+        </p>
+        <div class="card-footer">
+          <span class="card-price">₹750 <sub>/ person</sub></span>
+          <button class="book-btn" onclick="event.stopPropagation(); openModal('Movie Night', 'Sambalpur Open-Air Cinema', '₹750')">Book Now</button>
+        </div>
+      </div>
+
+      <!-- 5. WILDLIFE PHOTOGRAPHY -->
+      <div class="card" onclick="openModal('Wildlife Photography Ride', 'Bhilai Forest Jeep Safari', '₹2,400')">
+        <div class="card-icon-wrap">
+          <span class="card-icon">📸</span>
+          <span class="card-city-badge">Bhilai</span>
+          <h3 class="card-title">Wildlife Photography</h3>
+        </div>
+        <p class="card-desc">
+          A guided jeep safari through the forests near Bhilai into Kanger Valley National Park. 
+          Expert naturalist on board. Best light: golden hour. Cameras of all levels welcome — from phone to DSLR.
+        </p>
+        <div class="card-footer">
+          <span class="card-price">₹2,400 <sub>/ person</sub></span>
+          <button class="book-btn" onclick="event.stopPropagation(); openModal('Wildlife Photography Ride', 'Bhilai Forest Jeep Safari', '₹2,400')">Book Now</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- DIVIDER -->
+  <div class="city-divider" aria-hidden="true">
+    <hr>
+    <span>Mumbai · Delhi · Bhilai · Jalgaon · Sambalpur</span>
+    <hr>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">Karo<span>.</span></div>
+    <div class="footer-cities">Mumbai · Delhi · Bhilai · Jalgaon · Sambalpur</div>
+    <div class="footer-copy">© 2026 Karo Experiences. All rights reserved.</div>
+  </footer>
+
+  <!-- BOOKING MODAL -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal()" aria-label="Close">✕</button>
+
+      <!-- FORM STATE -->
+      <div id="formState">
+        <div class="modal-eyebrow" id="modalEyebrow">Booking</div>
+        <h2 class="modal-title" id="modalTitle">Activity Name</h2>
+
+        <div class="form-row">
+          <label for="fname">Full Name</label>
+          <input type="text" id="fname" placeholder="Nikhil Nema" autocomplete="name" />
+        </div>
+        <div class="form-row">
+          <label for="femail">Email Address</label>
+          <input type="email" id="femail" placeholder="you@example.com" autocomplete="email" />
+        </div>
+        <div class="form-two-col">
+          <div class="form-row">
+            <label for="fdate">Date</label>
+            <input type="date" id="fdate" />
+          </div>
+          <div class="form-row">
+            <label for="fguests">Guests</label>
+            <select id="fguests">
+              <option value="1">1 person</option>
+              <option value="2">2 people</option>
+              <option value="3">3 people</option>
+              <option value="4">4 people</option>
+              <option value="5+">5+ people</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row" id="priceRow" style="border-top:1px solid rgba(212,160,23,0.18); padding-top:1rem; margin-top:0.4rem; display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.76rem; color:rgba(245,240,232,0.4); text-transform:uppercase; letter-spacing:0.1em;">Total (est.)</span>
+          <span id="modalPrice" style="font-family:'DM Mono',monospace; font-size:1.1rem; color:var(--gold); font-weight:500;">₹1,200</span>
+        </div>
+        <button class="modal-submit" onclick="submitBooking()">Confirm Booking</button>
+      </div>
+
+      <!-- SUCCESS STATE -->
+      <div class="success-state" id="successState">
+        <div class="success-icon">🎉</div>
+        <div class="success-title">You're booked!</div>
+        <p class="success-sub">Confirmation details have been noted. See you at the experience.<br><br>
+          <span style="color:var(--gold); font-family:'DM Mono',monospace; font-size:0.8rem; letter-spacing:0.1em;" id="confirmCode"></span>
+        </p>
+        <button class="modal-submit" style="margin-top:1.8rem;" onclick="closeModal()">Close</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ── Set today's min date on the date picker
+    const dateInput = document.getElementById('fdate');
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.setAttribute('min', today);
+    dateInput.value = today;
+
+    // ── Modal state
+    let currentActivity = '';
+    let currentPrice = '';
+
+    function openModal(name, subtitle, price) {
+      currentActivity = name;
+      currentPrice = price;
+      document.getElementById('modalEyebrow').textContent = subtitle;
+      document.getElementById('modalTitle').textContent = name;
+      document.getElementById('modalPrice').textContent = price;
+      document.getElementById('formState').style.display = 'block';
+      document.getElementById('successState').style.display = 'none';
+      document.getElementById('modalOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // close on overlay click
+    document.getElementById('modalOverlay').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+
+    // close on Escape
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    function submitBooking() {
+      const name = document.getElementById('fname').value.trim();
+      const email = document.getElementById('femail').value.trim();
+      if (!name || !email) {
+        alert('Please fill in your name and email to continue.');
+        return;
+      }
+      // generate a booking ref
+      const ref = 'KARO-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+      document.getElementById('confirmCode').textContent = 'Booking Ref: ' + ref;
+      document.getElementById('formState').style.display = 'none';
+      document.getElementById('successState').style.display = 'block';
+    }
+
+    // ── Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', function(e) {
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
